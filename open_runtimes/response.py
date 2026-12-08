@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import json
-from typing import Any, Dict, Optional, Union
+from typing import Any, AsyncIterable, Dict, Iterable, Optional, Union
 
 
 class RuntimeOutput:
@@ -16,6 +16,22 @@ class RuntimeOutput:
         headers: Dict[str, str],
     ) -> None:
         self.body = body
+        self.status_code = status_code
+        self.headers = headers
+
+
+class RuntimeStreamOutput:
+    stream: Union[Iterable[Union[str, bytes]], AsyncIterable[Union[str, bytes]]]
+    status_code: int
+    headers: Dict[str, str]
+
+    def __init__(
+        self,
+        stream: Union[Iterable[Union[str, bytes]], AsyncIterable[Union[str, bytes]]],
+        status_code: int,
+        headers: Dict[str, str],
+    ) -> None:
+        self.stream = stream
         self.status_code = status_code
         self.headers = headers
 
@@ -69,3 +85,11 @@ class RuntimeResponse:
             headers = {}
         headers['location'] = url
         return self.text('', status_code, headers)
+
+    def sendStream(
+        self,
+        source: Union[Iterable[Union[str, bytes]], AsyncIterable[Union[str, bytes]]],
+        statusCode: int = 200,
+        headers: Optional[Dict[str, str]] = None,
+    ) -> RuntimeStreamOutput:
+        return RuntimeStreamOutput(source, statusCode, headers if headers is not None else {})

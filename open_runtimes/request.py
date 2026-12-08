@@ -15,6 +15,8 @@ class RuntimeRequest:
     query_string: str
     scheme: str
     host: str
+    # The underlying aiohttp.web.Request
+    raw: Any
 
     def __init__(
         self,
@@ -28,6 +30,7 @@ class RuntimeRequest:
         query_string: str = '',
         scheme: str = '',
         host: str = '',
+        raw: Any = None,
     ) -> None:
         self.body_binary = body_binary
         self.headers = headers if headers is not None else {}
@@ -39,6 +42,7 @@ class RuntimeRequest:
         self.query_string = query_string
         self.scheme = scheme
         self.host = host
+        self.raw = raw
 
     @property
     def body_text(self) -> str:
